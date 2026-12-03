@@ -1,0 +1,31 @@
+
+=============================================
+              EMPLOYEE PAYSLIP
+=============================================
+
+Employee ID       : 101
+Employee Name     : varshini
+Department        : it
+Designation       : jse
+Joining Date      : 08-10-2026
+Location          : hyd
+
+---------------------------------------------
+                 SALARY DETAILS
+---------------------------------------------
+
+Gross Salary      : Rs. 13000.00
+
+Late Deduction    : Rs. 216.67
+
+LOP Deduction     : Rs. 433.33
+
+Total Deductions  : Rs. 650.00
+
+---------------------------------------------
+
+NET SALARY        : Rs. 12350.00
+
+=============================================
+              END OF PAYSLIP
+=============================================

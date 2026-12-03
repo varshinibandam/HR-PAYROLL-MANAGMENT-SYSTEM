@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - HR Payroll System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="logo">HR Payroll System</div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}">Add Employee</a></li>
+                <li><a href="{{ url_for('employees_dashboard') }}" class="active">Employee Dashboard</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h1>Employee Dashboard</h1>
+                <a href="{{ url_for('index') }}" class="btn btn-primary">Add New Employee</a>
+            </div>
+
+            <!-- Success/Error Messages -->
+            {% if success %}
+            <div class="alert alert-success">
+                {{ success }}
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Search Section -->
+            <div class="search-section">
+                <form method="POST" action="{{ url_for('search_employee') }}" class="search-form">
+                    <input type="text" name="search_id" placeholder="Enter Employee ID to search..."
+                           value="{{ search_id if search_id else '' }}" required>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a href="{{ url_for('employees_dashboard') }}" class="btn btn-secondary">Show All</a>
+                </form>
+            </div>
+
+            <!-- Salary Calculation Display -->
+            {% if salary_employee and salary_details %}
+            <div class="salary-section">
+                <h2>Salary Calculation for {{ salary_employee.get_name() }} ({{ salary_employee.get_emp_id() }})</h2>
+                <div class="salary-grid">
+                    <div class="salary-column earnings">
+                        <h3>Earnings</h3>
+                        <table class="salary-table">
+                            <tr><td>Basic Salary</td><td>Rs. {{ "%.2f"|format(salary_details.basic) }}</td></tr>
+                            <tr><td>HRA</td><td>Rs. {{ "%.2f"|format(salary_details.hra) }}</td></tr>
+                            <tr><td>Special Allowance</td><td>Rs. {{ "%.2f"|format(salary_details.special_allowance) }}</td></tr>
+                            {% if salary_details.location_allowance > 0 %}
+                            <tr><td>Location Allowance</td><td>Rs. {{ "%.2f"|format(salary_details.location_allowance) }}</td></tr>
+                            {% endif %}
+                            <tr class="total"><td>Gross Salary</td><td>Rs. {{ "%.2f"|format(salary_details.gross_salary) }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="salary-column deductions">
+                        <h3>Deductions</h3>
+                        <table class="salary-table">
+                            <tr><td>PF</td><td>Rs. {{ "%.2f"|format(salary_details.pf) }}</td></tr>
+                            <tr><td>ESI</td><td>Rs. {{ "%.2f"|format(salary_details.esi) }}</td></tr>
+                            <tr><td>Professional Tax</td><td>Rs. {{ "%.2f"|format(salary_details.professional_tax) }}</td></tr>
+                            <tr><td>Insurance</td><td>Rs. {{ "%.2f"|format(salary_details.insurance) }}</td></tr>
+                            <tr><td>Late Login Deduction</td><td>Rs. {{ "%.2f"|format(salary_details.late_login_deduction) }}</td></tr>
+                            <tr><td>Leave Deduction</td><td>Rs. {{ "%.2f"|format(salary_details.leave_deduction) }}</td></tr>
+                            <tr class="total"><td>Total Deductions</td><td>Rs. {{ "%.2f"|format(salary_details.total_deductions) }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="net-salary">
+                    <h3>Net Salary: Rs. {{ "%.2f"|format(salary_details.net_salary) }}</h3>
+                </div>
+                <a href="{{ url_for('generate_payslip', emp_id=salary_employee.get_emp_id()) }}" class="btn btn-primary">Generate Payslip</a>
+            </div>
+            {% endif %}
+
+            <!-- Employee Table -->
+            <div class="table-section">
+                <h2>{% if search_id %}Search Result{% else %}All Employees{% endif %}</h2>
+
+                {% if employees %}
+                <div class="table-responsive">
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                <th>Type</th>
+                                <th>Basic Salary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in employees %}
+                            <tr>
+                                <td>{{ emp.get_emp_id() }}</td>
+                                <td>{{ emp.get_name() }}</td>
+                                <td>{{ emp.get_designation() }}</td>
+                                <td>
+                                    <span class="badge {% if emp.get_emp_type() == 'Full-Time' %}badge-fulltime{% else %}badge-contract{% endif %}">
+                                        {{ emp.get_emp_type() }}
+                                    </span>
+                                </td>
+                                <td>Rs. {{ "%.2f"|format(emp.get_basic_salary()) }}</td>
+                                <td class="actions">
+                                    <a href="{{ url_for('calculate_salary', emp_id=emp.get_emp_id()) }}" class="btn btn-small btn-info">Calculate Salary</a>
+                                    <a href="{{ url_for('generate_payslip', emp_id=emp.get_emp_id()) }}" class="btn btn-small btn-primary">Payslip</a>
+                                    <a href="{{ url_for('update_employee_form', emp_id=emp.get_emp_id()) }}" class="btn btn-small btn-warning">Update</a>
+                                    <a href="{{ url_for('delete_employee', emp_id=emp.get_emp_id()) }}" class="btn btn-small btn-danger" onclick="return confirm('Are you sure you want to delete this employee?')">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-data">
+                    <p>No employees found. <a href="{{ url_for('index') }}">Add your first employee</a></p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

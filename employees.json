@@ -1,0 +1,51 @@
+[
+    {
+        "emp_id": "101",
+        "name": "Varshini Bandam",
+        "designation": "JSE",
+        "emp_type": "Full-Time",
+        "basic_salary": 10000.0,
+        "hra": 1999.88,
+        "special_allowance": 1000.0,
+        "pf": 1000.0,
+        "esi": 1000.0,
+        "professional_tax": 10.0,
+        "insurance": 9999.86,
+        "late_logins": 2,
+        "full_day_leaves": 1,
+        "half_day_leaves": 3
+    },
+    {
+        "emp_id": "EMP001",
+        "name": "John Smith Updated",
+        "designation": "Senior Software Engineer",
+        "emp_type": "Full-Time",
+        "basic_salary": 55000.0,
+        "hra": 16500.0,
+        "special_allowance": 5500.0,
+        "pf": 1980.0,
+        "esi": 825.0,
+        "professional_tax": 200.0,
+        "insurance": 550.0,
+        "late_logins": 2,
+        "full_day_leaves": 1,
+        "half_day_leaves": 1
+    },
+    {
+        "emp_id": "EMP002",
+        "name": "Jane Doe Updated",
+        "designation": "Senior Project Manager",
+        "emp_type": "Contract",
+        "basic_salary": 65000.0,
+        "hra": 19500.0,
+        "special_allowance": 6500.0,
+        "pf": 2340.0,
+        "esi": 975.0,
+        "professional_tax": 200.0,
+        "insurance": 650.0,
+        "late_logins": 3,
+        "full_day_leaves": 1,
+        "half_day_leaves": 2,
+        "location_allowance": 5500.0
+    }
+]

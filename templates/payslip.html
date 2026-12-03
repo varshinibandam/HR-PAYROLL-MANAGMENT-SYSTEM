@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip - HR Payroll System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Additional styles for print */
+        @media print {
+            .no-print { display: none !important; }
+            .payslip-container { box-shadow: none; border: 1px solid #ddd; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar no-print">
+            <div class="logo">HR Payroll System</div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}">Add Employee</a></li>
+                <li><a href="{{ url_for('employees_dashboard') }}">Employee Dashboard</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content no-print">
+            <div class="page-header">
+                <h1>Payslip Generated</h1>
+                <a href="{{ url_for('employees_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Print Button -->
+        <div class="no-print" style="text-align: center; margin: 20px 0;">
+            <button onclick="window.print()" class="btn btn-primary btn-lg">Print Payslip</button>
+        </div>
+
+        <!-- Payslip Container -->
+        <div class="payslip-container">
+            <!-- Company Header -->
+            <div class="payslip-header">
+                <div class="company-info">
+                    <h2>ABC Corporation Pvt. Ltd.</h2>
+                    <p>123 Business Park, Hyderabad - 500001</p>
+                    <p>Email: hr@abccorp.com | Phone: +91-40-12345678</p>
+                </div>
+                <div class="payslip-title">
+                    <h1>SALARY PAYSLIP</h1>
+                    <p>Month: {{ salary_month }}</p>
+                </div>
+            </div>
+
+            <!-- Employee Details -->
+            <div class="payslip-section">
+                <h3>Employee Details</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">Employee ID:</span>
+                        <span class="value">{{ employee.get_emp_id() }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Employee Name:</span>
+                        <span class="value">{{ employee.get_name() }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Designation:</span>
+                        <span class="value">{{ employee.get_designation() }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Employee Type:</span>
+                        <span class="value">{{ employee.get_emp_type() }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Salary Month:</span>
+                        <span class="value">{{ salary_month }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Earnings Section -->
+            <div class="payslip-section">
+                <h3>Earnings</h3>
+                <table class="payslip-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th class="text-right">Amount (Rs.)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Basic Salary</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.basic) }}</td>
+                        </tr>
+                        <tr>
+                            <td>House Rent Allowance (HRA)</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.hra) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Special Allowance</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.special_allowance) }}</td>
+                        </tr>
+                        {% if salary_details.location_allowance > 0 %}
+                        <tr>
+                            <td>Location Allowance</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.location_allowance) }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr class="total-row">
+                            <td><strong>Gross Salary</strong></td>
+                            <td class="text-right"><strong>{{ "%.2f"|format(salary_details.gross_salary) }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Deductions Section -->
+            <div class="payslip-section">
+                <h3>Deductions</h3>
+                <table class="payslip-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th class="text-right">Amount (Rs.)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Provident Fund (PF)</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.pf) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Employee State Insurance (ESI)</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.esi) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Professional Tax</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.professional_tax) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Insurance</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.insurance) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Late Login Deduction</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.late_login_deduction) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Leave Deduction</td>
+                            <td class="text-right">{{ "%.2f"|format(salary_details.leave_deduction) }}</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>Total Deductions</strong></td>
+                            <td class="text-right"><strong>{{ "%.2f"|format(salary_details.total_deductions) }}</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Net Salary -->
+            <div class="payslip-section net-salary-section">
+                <div class="net-salary-box">
+                    <span class="net-label">Net Salary Payable</span>
+                    <span class="net-amount">Rs. {{ "%.2f"|format(salary_details.net_salary) }}</span>
+                </div>
+                <p class="amount-words">(Rupees {{ salary_details.net_salary|round(0) }} Only)</p>
+            </div>
+
+            <!-- Footer -->
+            <div class="payslip-footer">
+                <div class="signature-section">
+                    <div class="signature">
+                        <p>Authorized Signatory</p>
+                        <p>HR Department</p>
+                    </div>
+                    <div class="signature">
+                        <p>Employee Signature</p>
+                        <p>{{ employee.get_name() }}</p>
+                    </div>
+                </div>
+                <p class="disclaimer">This is a computer-generated payslip and does not require a physical signature.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

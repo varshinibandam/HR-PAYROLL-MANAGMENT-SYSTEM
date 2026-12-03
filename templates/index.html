@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee - HR Payroll System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="logo">HR Payroll System</div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}" class="active">Add Employee</a></li>
+                <li><a href="{{ url_for('employees_dashboard') }}">Employee Dashboard</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+            <h1>{% if is_update %}Update Employee{% else %}Add New Employee{% endif %}</h1>
+
+            <!-- Error Messages -->
+            {% if errors %}
+            <div class="alert alert-error">
+                <ul>
+                    {% for error in errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Success Message -->
+            {% if success %}
+            <div class="alert alert-success">
+                {{ success }}
+            </div>
+            {% endif %}
+
+            <!-- Employee Form -->
+            <form method="POST" action="{{ url_for('update_employee') if is_update else url_for('add_employee') }}" class="employee-form">
+                <!-- Hidden fields for update -->
+                {% if is_update and employee %}
+                <input type="hidden" name="emp_id" value="{{ employee.get_emp_id() }}">
+                {% endif %}
+
+                <!-- Employee Information Section -->
+                <div class="form-section">
+                    <h2>Employee Information</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emp_id">Employee ID <span class="required">*</span></label>
+                            <input type="text" id="emp_id" name="emp_id"
+                                   value="{{ form_data.emp_id if form_data else (employee.get_emp_id() if employee else '') }}"
+                                   {% if is_update %}readonly{% endif %} required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="name">Employee Name <span class="required">*</span></label>
+                            <input type="text" id="name" name="name"
+                                   value="{{ form_data.name if form_data else (employee.get_name() if employee else '') }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="designation">Designation <span class="required">*</span></label>
+                            <input type="text" id="designation" name="designation"
+                                   value="{{ form_data.designation if form_data else (employee.get_designation() if employee else '') }}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emp_type">Employee Type <span class="required">*</span></label>
+                            <select id="emp_type" name="emp_type" required onchange="toggleLocationAllowance()">
+                                <option value="Full-Time" {% if (form_data and form_data.emp_type == 'Full-Time') or (employee and employee.get_emp_type() == 'Full-Time') %}selected{% endif %}>Full-Time</option>
+                                <option value="Contract" {% if (form_data and form_data.emp_type == 'Contract') or (employee and employee.get_emp_type() == 'Contract') %}selected{% endif %}>Contract</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Earnings Section -->
+                <div class="form-section">
+                    <h2>Earnings</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="basic_salary">Basic Salary (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="basic_salary" name="basic_salary" step="0.01" min="0"
+                                   value="{{ form_data.basic_salary if form_data else (employee.get_basic_salary() if employee else '') }}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hra">HRA (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="hra" name="hra" step="0.01" min="0"
+                                   value="{{ form_data.hra if form_data else (employee.get_hra() if employee else '') }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="special_allowance">Special Allowance (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="special_allowance" name="special_allowance" step="0.01" min="0"
+                                   value="{{ form_data.special_allowance if form_data else (employee.get_special_allowance() if employee else '') }}"
+                                   required>
+                        </div>
+
+                        <!-- Location Allowance - Only for Contract Employees -->
+                        <div class="form-group" id="location_allowance_group" style="display: none;">
+                            <label for="location_allowance">Location Allowance (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="location_allowance" name="location_allowance" step="0.01" min="0"
+                                   value="{{ form_data.location_allowance if form_data else (employee.get_location_allowance() if employee and employee.get_emp_type() == 'Contract' else '') }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deductions Section -->
+                <div class="form-section">
+                    <h2>Deductions</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pf">PF (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="pf" name="pf" step="0.01" min="0"
+                                   value="{{ form_data.pf if form_data else (employee.get_pf() if employee else '') }}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="esi">ESI (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="esi" name="esi" step="0.01" min="0"
+                                   value="{{ form_data.esi if form_data else (employee.get_esi() if employee else '') }}"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="professional_tax">Professional Tax (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="professional_tax" name="professional_tax" step="0.01" min="0"
+                                   value="{{ form_data.professional_tax if form_data else (employee.get_professional_tax() if employee else '') }}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="insurance">Insurance (Rs.) <span class="required">*</span></label>
+                            <input type="number" id="insurance" name="insurance" step="0.01" min="0"
+                                   value="{{ form_data.insurance if form_data else (employee.get_insurance() if employee else '') }}"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Section -->
+                <div class="form-section">
+                    <h2>Attendance</h2>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="late_logins">Number of Late Logins <span class="required">*</span></label>
+                            <input type="number" id="late_logins" name="late_logins" min="0"
+                                   value="{{ form_data.late_logins if form_data else (employee.get_late_logins() if employee else '') }}"
+                                   required>
+                            <small class="help-text">0-2: No deduction | 3-5: Rs.300 | 6-8: Rs.600 | 9+: Rs.600 + Rs.100 per extra</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="full_day_leaves">Full-Day Leaves <span class="required">*</span></label>
+                            <input type="number" id="full_day_leaves" name="full_day_leaves" min="0"
+                                   value="{{ form_data.full_day_leaves if form_data else (employee.get_full_day_leaves() if employee else '') }}"
+                                   required>
+                            <small class="help-text">Rs.300 per full day</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="half_day_leaves">Half-Day Leaves <span class="required">*</span></label>
+                            <input type="number" id="half_day_leaves" name="half_day_leaves" min="0"
+                                   value="{{ form_data.half_day_leaves if form_data else (employee.get_half_day_leaves() if employee else '') }}"
+                                   required>
+                            <small class="help-text">Rs.150 per half day</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        {% if is_update %}Update Employee{% else %}Add Employee{% endif %}
+                    </button>
+                    <a href="{{ url_for('employees_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Show/hide location allowance based on employee type
+        function toggleLocationAllowance() {
+            var empType = document.getElementById('emp_type').value;
+            var locGroup = document.getElementById('location_allowance_group');
+            var locInput = document.getElementById('location_allowance');
+
+            if (empType === 'Contract') {
+                locGroup.style.display = 'block';
+                locInput.required = true;
+            } else {
+                locGroup.style.display = 'none';
+                locInput.required = false;
+            }
+        }
+
+        // Run on page load
+        window.onload = function() {
+            toggleLocationAllowance();
+        };
+    </script>
+</body>
+</html>
